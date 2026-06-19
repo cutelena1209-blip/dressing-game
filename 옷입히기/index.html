@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>옷입히기 게임</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#fff9ef;
+    height:100vh;
+}
+
+.container{
+    display:flex;
+    height:100vh;
+}
+
+/* 캐릭터 영역 */
+
+.character-area{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.character{
+    width:420px;
+    height:680px;
+    position:relative;
+}
+
+.layer{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    pointer-events:none;
+}
+
+/* 옷장 */
+
+.closet{
+    width:420px;
+    background:white;
+    border-left:1px solid #ddd;
+    display:flex;
+    flex-direction:column;
+}
+
+.tabs{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+}
+
+.tabs button{
+    border:none;
+    padding:15px;
+    cursor:pointer;
+    background:#ececec;
+    font-size:15px;
+}
+
+.tabs button:hover{
+    background:#dcdcdc;
+}
+
+.item-list{
+    flex:1;
+    overflow-y:auto;
+    padding:15px;
+
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.item{
+    background:#f7f7f7;
+    border-radius:12px;
+    padding:10px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.item:hover{
+    transform:scale(1.03);
+}
+
+.item img{
+    width:100%;
+    display:block;
+}
+
+.controls{
+    border-top:1px solid #ddd;
+    padding:15px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.controls button{
+    border:none;
+    padding:12px;
+    cursor:pointer;
+    border-radius:8px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 캐릭터 -->
+
+    <div class="character-area">
+
+        <div class="character">
+
+            <!-- 기본 몸 -->
+
+            <img
+                src="여자.png"
+                class="layer"
+            >
+
+            <!-- 상의 -->
+
+            <img id="topLayer" class="layer">
+<!-- 신발 -->
+
+          <img id="shoeLayer" class="layer">
+            <!-- 하의 -->
+
+         <img id="bottomLayer" class="layer">
+
+
+            <!-- 악세서리 -->
+
+           <img id="accessoryLayer" class="layer">
+
+        </div>
+
+    </div>
+
+    <!-- 옷장 -->
+
+    <div class="closet">
+
+        <div class="tabs">
+
+            <button onclick="showItems('tops')">
+                상의
+            </button>
+
+            <button onclick="showItems('bottoms')">
+                하의
+            </button>
+
+            <button onclick="showItems('shoes')">
+                신발
+            </button>
+
+            <button onclick="showItems('accessories')">
+                악세서리
+            </button>
+
+        </div>
+
+        <div
+            id="itemList"
+            class="item-list">
+        </div>
+
+        <div class="controls">
+
+            <button onclick="randomOutfit()">
+                랜덤 코디
+            </button>
+
+            <button onclick="saveOutfit()">
+                저장
+            </button>
+
+            <button onclick="loadOutfit()">
+                불러오기
+            </button>
+
+            <button onclick="resetOutfit()">
+    초기화
+</button>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const items = {
+
+    tops:[
+        "tops/민트.PNG",
+        "tops/카모.PNG",
+        "tops/줄무늬.PNG",
+        "tops/원피스.PNG",
+        "tops/후드티.PNG",
+        "tops/핑크.PNG"
+    ],
+
+    bottoms:[
+        "bottoms/부츠컷.PNG",
+        "bottoms/카프리.PNG",
+        "bottoms/검은바지.PNG",
+        "bottoms/회색바지.PNG",
+        "bottoms/프릴.PNG",
+        "bottoms/청치마.PNG",
+        "bottoms/베이지.PNG"
+    ],
+
+    shoes:[
+        "shoes/검은신발.PNG",
+        "shoes/빨간신발.PNG",
+        "shoes/카키신발.PNG",
+        "shoes/부츠.PNG"
+    ],
+
+    accessories:[
+        "accessories/선글라스.PNG",
+        "accessories/빨간안경.PNG",
+        "accessories/캡.PNG",
+        "accessories/햇.PNG"
+    ]
+
+};
+
+function showItems(category){
+
+    const list =
+        document.getElementById("itemList");
+
+    list.innerHTML = "";
+
+    items[category].forEach(item=>{
+
+        const div =
+            document.createElement("div");
+
+        div.className = "item";
+
+        div.innerHTML =
+            `<img src="${item}" alt="">`;
+
+        div.onclick =
+            ()=>equip(category,item);
+
+        list.appendChild(div);
+
+    });
+}
+function resetOutfit(){
+    // 투명한 1x1 픽셀 이미지 데이터입니다.
+    const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+    document.getElementById("topLayer").src = transparentPixel;
+    document.getElementById("bottomLayer").src = transparentPixel;
+    document.getElementById("shoeLayer").src = transparentPixel;
+    document.getElementById("accessoryLayer").src = transparentPixel;
+}
+function equip(category,item){
+
+    if(category==="tops"){
+        document.getElementById("topLayer").src=item;
+    }
+
+    if(category==="bottoms"){
+        document.getElementById("bottomLayer").src=item;
+    }
+
+    if(category==="shoes"){
+        document.getElementById("shoeLayer").src=item;
+    }
+
+    if(category==="accessories"){
+        document.getElementById("accessoryLayer").src=item;
+    }
+}
+
+function randomOutfit(){
+
+    equip(
+        "tops",
+        items.tops[
+            Math.floor(Math.random()*items.tops.length)
+        ]
+    );
+
+    equip(
+        "bottoms",
+        items.bottoms[
+            Math.floor(Math.random()*items.bottoms.length)
+        ]
+    );
+
+    equip(
+        "shoes",
+        items.shoes[
+            Math.floor(Math.random()*items.shoes.length)
+        ]
+    );
+
+    equip(
+        "accessories",
+        items.accessories[
+            Math.floor(Math.random()*items.accessories.length)
+        ]
+    );
+}
+
+function saveOutfit(){
+
+    const outfit = {
+
+        top:
+        document.getElementById("topLayer").src,
+
+        bottom:
+        document.getElementById("bottomLayer").src,
+
+        shoes:
+        document.getElementById("shoeLayer").src,
+
+        accessory:
+        document.getElementById("accessoryLayer").src
+    };
+
+    localStorage.setItem(
+        "dressup-save",
+        JSON.stringify(outfit)
+    );
+
+    alert("저장 완료!");
+}
+
+function loadOutfit(){
+
+    const data =
+        localStorage.getItem(
+            "dressup-save"
+        );
+
+    if(!data){
+
+        alert(
+            "저장된 코디 없음"
+        );
+
+        return;
+    }
+
+    const outfit =
+        JSON.parse(data);
+
+    document.getElementById(
+        "topLayer"
+    ).src = outfit.top;
+
+    document.getElementById(
+        "bottomLayer"
+    ).src = outfit.bottom;
+
+    document.getElementById(
+        "shoeLayer"
+    ).src = outfit.shoes;
+
+    document.getElementById(
+        "accessoryLayer"
+    ).src = outfit.accessory;
+}
+
+
+/* 기본 착용 */
+
+/* 시작 */
+
+showItems("tops");
+
+</script>
+
+</body>
+</html>
